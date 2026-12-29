@@ -189,6 +189,8 @@ pub struct XmlFile {
     pub entities: Rc<Entities>,
     /// An entity's text: places in it aren't places in the file.
     pub entity_text: bool,
+    /// Part of another file, through an entity, so its namespaces can be declared there.
+    pub fragment: bool,
 }
 
 /// An element, in the file it's written in.
@@ -249,7 +251,7 @@ impl El {
         self.file.doc.namespace(self.id, prefix) == Some(namespace)
     }
 
-    fn with(&self, id: NodeId) -> El {
+    pub fn with(&self, id: NodeId) -> El {
         El { id, ..self.clone() }
     }
 }
@@ -273,6 +275,8 @@ pub struct Loader<'a> {
     texts: HashMap<(*const Entities, String), Rc<XmlFile>>,
     /// How many entities have been put in, to stop a file made to never end.
     used: usize,
+    /// How many times something that belongs in a file couldn't be put there.
+    pub gaps: usize,
     pub problems: Vec<Problem>,
 }
 
@@ -283,14 +287,19 @@ const DEEPEST: usize = 200;
 
 impl<'a> Loader<'a> {
     pub fn new(files: &'a Files) -> Self {
-        Loader { files, loaded: HashMap::new(), texts: HashMap::new(), used: 0, problems: vec![] }
+        Loader { files, loaded: HashMap::new(), texts: HashMap::new(), used: 0, gaps: 0, problems: vec![] }
+    }
+
+    /// Before going through the files again: what was put in place before doesn't count.
+    pub fn begin_again(&mut self) {
+        self.used = 0;
     }
 
     pub fn report(&mut self, el: &El, severity: Severity, message: impl Into<String>) {
         self.report_at(&el.file.source, el.at(), severity, message);
     }
 
-    fn report_at(&mut self, source: &Source, at: usize, severity: Severity, message: impl Into<String>) {
+    pub fn report_at(&mut self, source: &Source, at: usize, severity: Severity, message: impl Into<String>) {
         let place = Some(source.line_column(at));
         self.problems.push(Problem { file: source.path.clone(), place, severity, message: message.into() });
     }
@@ -378,7 +387,7 @@ impl<'a> Loader<'a> {
                 self.report_at(&source, at, severity, message);
             }
         }
-        Rc::new(XmlFile { source, doc, entities: Rc::new(entities), entity_text: false })
+        Rc::new(XmlFile { source, doc, entities: Rc::new(entities), entity_text: false, fragment: part_of.is_some() })
     }
 
     /// Takes in a DTD's entity declarations. The first one of a name counts.
@@ -440,41 +449,60 @@ impl<'a> Loader<'a> {
         }
     }
 
+    /// How many elements there are inside an element before a place in its file.
+    pub fn elements_before(&mut self, el: &El, place: usize) -> usize {
+        let mut out = vec![];
+        for &id in &el.file.doc.nodes[el.id].children {
+            if el.file.doc.nodes[id].span.end <= place {
+                self.add_content(&el.with(id), &mut out);
+            }
+        }
+        out.iter().filter(|c| matches!(c, Content::El(_))).count()
+    }
+
+    /// Reports something that should have been put in place here, and wasn't.
+    fn gap(&mut self, at: &El, severity: Severity, message: impl Into<String>) {
+        self.gaps += 1;
+        self.report(at, severity, message);
+    }
+
     fn entity(&mut self, at: &El, name: &str, out: &mut Vec<Content>) {
         self.used += 1;
         if self.used == MOST_ENTITIES {
-            self.report(at, Severity::Error, "The entities here put in more text than Frames will follow");
+            self.gap(at, Severity::Error, "The entities here put in more text than Frames will follow");
         }
         if self.used >= MOST_ENTITIES {
+            self.gaps += 1;
             return;
         }
         let mut trail = at.trail.clone();
         let file = match at.file.entities.get(name) {
             None => {
                 let known = NAMED.iter().find(|(n, _)| *n == name);
+                self.gaps += usize::from(known.is_none());
                 return out.push(Content::Text(known.map_or(format!("&{name};"), |(_, c)| c.to_string())));
             }
             Some(Entity::Text(text)) => {
                 // an entity's text has no path of its own, but it can contain itself just the same
                 let step = PathBuf::from(format!("&{name};"));
                 if trail.contains(&step) {
-                    return self.report(at, Severity::Error, format!("&{name}; contains itself"));
+                    return self.gap(at, Severity::Error, format!("&{name}; contains itself"));
                 }
                 Rc::make_mut(&mut trail).push(step);
                 let key = (Rc::as_ptr(&at.file.entities), name.to_string());
                 let entities = at.file.entities.clone();
                 let source = at.file.source.clone();
-                let make = || Rc::new(XmlFile { source, doc: xml::parse_fragment(text), entities, entity_text: true });
+                let make = || Rc::new(XmlFile { source, doc: xml::parse_fragment(text), entities, entity_text: true, fragment: true });
                 self.texts.entry(key).or_insert_with(make).clone()
             }
             Some(Entity::File(path)) => {
                 if trail.contains(path) {
-                    return self.report(at, Severity::Error, format!("{} includes itself", path.display()));
+                    return self.gap(at, Severity::Error, format!("{} includes itself", path.display()));
                 }
                 Rc::make_mut(&mut trail).push(path.clone());
                 let Some(file) = self.file(path, Some(&at.file.entities)) else {
                     let message = format!("&{name}; stands for {}, which can't be read", path.display());
-                    return self.report(at, Severity::Error, message);
+                    return self.gap(at, Severity::Error, message);
                 };
                 file
             }
@@ -486,17 +514,20 @@ impl<'a> Loader<'a> {
     fn include(&mut self, at: &El, out: &mut Vec<Content>) {
         let Some(reference) = include_reference(&at.file.doc, at.id) else {
             if at.attr("href").is_none() {
-                self.report(at, Severity::NotYet, "Including part of the same file isn't supported");
+                self.gap(at, Severity::NotYet, "Including part of the same file isn't supported");
             }
+            self.gaps += 1;
             return;
         };
         let Some(path) = reference.file(at.path()) else {
-            return self.report(at, Severity::NotYet, "Frames doesn't include files from the web");
+            return self.gap(at, Severity::NotYet, "Frames doesn't include files from the web");
         };
         if !self.files.is_file(&path) {
             let kids = at.file.doc.nodes[at.id].children.clone();
             if let Some(fallback) = kids.into_iter().map(|id| at.with(id)).find(|k| k.name() == "fallback") {
                 out.extend(self.content(&fallback));
+            } else {
+                self.gaps += 1;
             }
             return;
         }
@@ -507,9 +538,12 @@ impl<'a> Loader<'a> {
             return;
         }
         if at.trail.contains(&path) {
-            return self.report(at, Severity::Error, format!("{} includes itself", path.display()));
+            return self.gap(at, Severity::Error, format!("{} includes itself", path.display()));
         }
-        let Some(mut el) = self.root(&path) else { return };
+        let Some(mut el) = self.root(&path) else {
+            self.gaps += 1;
+            return;
+        };
         let mut trail = (*at.trail).clone();
         trail.push(path);
         el.trail = Rc::new(trail);
@@ -519,9 +553,9 @@ impl<'a> Loader<'a> {
             match found {
                 Some(e) => el = e,
                 None if id.contains('(') => {
-                    return self.report(at, Severity::NotYet, format!("The xpointer {pointer} isn't supported, only an id"));
+                    return self.gap(at, Severity::NotYet, format!("The xpointer {pointer} isn't supported, only an id"));
                 }
-                None => return self.report(at, Severity::Error, format!("There's no element with the id {id} to include")),
+                None => return self.gap(at, Severity::Error, format!("There's no element with the id {id} to include")),
             }
         }
         out.push(Content::El(el));

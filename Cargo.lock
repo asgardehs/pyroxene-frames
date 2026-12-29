@@ -196,6 +196,7 @@ version = "0.1.0"
 dependencies = [
  "ignore",
  "pulldown-cmark",
+ "regex-automata",
  "roxmltree",
  "saphyr-parser",
  "tempfile",

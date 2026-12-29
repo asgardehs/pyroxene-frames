@@ -5,6 +5,7 @@ pub mod docbook;
 pub mod markdown;
 pub mod mkdocs;
 pub mod plain;
+pub mod schemas;
 pub mod xmlfile;
 
 use crate::files::Files;

@@ -7,6 +7,7 @@
 use crate::doc::*;
 use crate::files::Files;
 use crate::formats::markdown::capitalized;
+use crate::formats::schemas;
 use crate::formats::xmlfile::{
     Content, DOCBOOK, El, Key, Loader, Render, Vocabulary, id_of, references_in, target_of, xlink_href,
 };
@@ -39,7 +40,9 @@ pub fn open(root: &Path, files: &Files) -> Result<Project> {
         return error(format!("{} can't be read as XML", root.display()));
     };
     let project = Project::new(Format::DocBook, Some(root.into()), folder(root).into());
+    let checked = schemas::docbook_schema(&top.file, &loader).is_ok();
     let mut d = DocBook {
+        checked,
         loader,
         project,
         pages: vec![],
@@ -69,6 +72,8 @@ pub fn open(root: &Path, files: &Files) -> Result<Project> {
 }
 
 struct DocBook<'a> {
+    /// It has a schema, which says where a title is needed.
+    checked: bool,
     loader: Loader<'a>,
     project: Project,
     pages: Vec<El>,
@@ -106,7 +111,7 @@ impl DocBook<'_> {
             let title = self.title(el).map(|t| plain(&t)).filter(|t| !t.is_empty());
             // these are usually left without one, because their name says it
             const PLAIN: [&str; 6] = ["glossary", "bibliography", "dedication", "colophon", "acknowledgements", "preface"];
-            if title.is_none() && !PLAIN.contains(&el.name()) {
+            if title.is_none() && !self.checked && !PLAIN.contains(&el.name()) {
                 self.loader.report(el, Severity::Warning, format!("This {} has no title", el.name()));
             }
             let title = title.unwrap_or_else(|| capitalized(el.name()));
@@ -431,6 +436,9 @@ impl DocBook<'_> {
             let references = references_in(&file.doc, &file.source.text, Vocabulary::DocBook);
             self.project.sources.push((file.source.clone(), references));
         }
+        if let Some(root) = self.project.root.clone().and_then(|r| self.loader.root(&r)) {
+            schemas::check_docbook(&mut self.loader, &root);
+        }
         self.project.problems.append(&mut self.loader.problems);
         // Anything whose namespace is from another vocabulary was shown as text.
         if let Some(root) = self.pages.first() {
@@ -659,8 +667,7 @@ impl<'a> Render<'a> for DocBook<'a> {
                     "subtitle", "lineannotation", "footnoteref",
                 ];
                 if !QUIET.contains(&name) && self.unknown.insert(name.to_string()) {
-                    let message = format!("Frames doesn't know <{name}>, so its text is shown without any style");
-                    self.loader.report(el, Severity::NotYet, message);
+                    self.loader.report(el, Severity::NotYet, schemas::unknown_element(name));
                 }
             }
             _ => {}

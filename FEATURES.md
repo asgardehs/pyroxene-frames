@@ -8,13 +8,18 @@ The order is a proposal until Adam settles it.
 - [x] Checking links, images, ids, keys and well-formedness, with the line and column
 - [x] Moving and renaming files and folders, with every link to them
 - [x] Publishing a website
+- [x] Checking DITA 1.3 and DocBook 5 against their schemas
 
 ## 1. Following the specifications all the way
 
 Goes first, because the source editor's completion needs the same thing.
 
-- [ ] **Validation and completion from the schemas.** A RELAX NG validator, with the DITA 1.3 and DocBook 5 schemas built in,
-  that also answers "what can go here?". Today only well-formedness is checked.
+- [x] **Validation and completion from the schemas.** A RELAX NG validator, with the DITA 1.3 and DocBook 5 schemas built in,
+  that also answers "what can go here?"
+- [ ] The rest of DocBook's Schematron rules, about ten of them. They're reported where they'd count.
+- [ ] Schemas of a project's own: DITA specializations and DocBook extensions
+- [ ] DocBook 4, whose official schema is a DTD
+- [ ] DITA 2.0 and Lightweight DITA
 - [ ] **DITA:** DITAVAL filtering, relationship tables, key scopes, conref ranges and `conaction`, `copy-to` and `chunk`,
   part of a file in a `coderef`
 - [ ] **DocBook:** assemblies, `olink`, profiling, laid-out synopses

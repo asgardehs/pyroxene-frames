@@ -14,6 +14,7 @@ pub mod formats;
 pub mod paths;
 pub mod project;
 pub mod reference;
+pub mod relaxng;
 pub mod relocate;
 pub mod site;
 pub mod xml;
