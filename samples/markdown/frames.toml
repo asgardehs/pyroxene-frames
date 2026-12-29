@@ -1,0 +1,7 @@
+title = "Watering guide"
+
+# The order people do it in
+topics = [
+  { file = "index.md", title = "Overview" },
+  { title = "Setting up", topics = ["setup/fit-pump.md", "setup/set-timer.md"] },
+]

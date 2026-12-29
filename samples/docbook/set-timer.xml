@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<chapter xmlns="http://docbook.org/ns/docbook" xmlns:xlink="http://www.w3.org/1999/xlink" version="5.1" xml:id="set-timer">
+  <title>Setting the timer</title>
+  <procedure>
+    <step xml:id="start"><para>Turn the dial to the hour watering starts.</para></step>
+    <step><para>Press <guibutton>Set</guibutton>.</para></step>
+  </procedure>
+  <section xml:id="how-long">
+    <title>How long to water</title>
+    <informaltable>
+      <tgroup cols="2">
+        <thead><row><entry>Plants</entry><entry>Minutes a day</entry></row></thead>
+        <tbody>
+          <row><entry>Seedlings</entry><entry>5</entry></row>
+          <row><entry>Tomatoes</entry><entry>20</entry></row>
+        </tbody>
+      </tgroup>
+    </informaltable>
+  </section>
+</chapter>

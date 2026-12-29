@@ -1,0 +1,15 @@
+site_name: Watering guide
+theme:
+  name: mkdocs
+  locale: en
+
+# The order people do it in
+nav:
+  - Overview: index.md
+  - Setting up:
+      - setup/fit-pump.md
+      - setup/set-timer.md # after the pump
+
+markdown_extensions:
+  - admonition
+  - attr_list

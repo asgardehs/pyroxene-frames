@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE map PUBLIC "-//OASIS//DTD DITA Map//EN" "map.dtd">
+<map xml:lang="en-GB">
+  <title>Watering guide</title>
+  <topicref href="concepts/overview.dita"/>
+  <topichead navtitle="Setting up">
+    <topicref href="tasks/fit-pump.dita" keys="fit-pump"/>
+    <topicref href="tasks/set-timer.dita"/>
+  </topichead>
+  <!-- One place for what several topics say. -->
+  <keydef keys="product">
+    <topicmeta><keywords><keyword>Drip 200</keyword></keywords></topicmeta>
+  </keydef>
+  <keydef keys="shared" href="shared.dita"/>
+</map>

@@ -1,0 +1,70 @@
+# Pyroxene Frames feature list
+
+The order is a proposal until Adam settles it.
+
+## Done
+
+- [x] Opening DITA, DocBook, MkDocs and Markdown projects as one kind of tree
+- [x] Checking links, images, ids, keys and well-formedness, with the line and column
+- [x] Moving and renaming files and folders, with every link to them
+- [x] Publishing a website
+
+## 1. Following the specifications all the way
+
+Goes first, because the source editor's completion needs the same thing.
+
+- [ ] **Validation and completion from the schemas.** A RELAX NG validator, with the DITA 1.3 and DocBook 5 schemas built in,
+  that also answers "what can go here?". Today only well-formedness is checked.
+- [ ] **DITA:** DITAVAL filtering, relationship tables, key scopes, conref ranges and `conaction`, `copy-to` and `chunk`,
+  part of a file in a `coderef`
+- [ ] **DocBook:** assemblies, `olink`, profiling, laid-out synopses
+- [ ] **MkDocs:** `pymdownx.snippets` and `INHERIT`. Plugins are Python programs and stay out; the common ones could
+  be done one by one.
+- [ ] Files in UTF-16, which XML allows
+
+## 2. Changing the tree
+
+- [ ] Add, reorder, nest, retitle and remove topics in the map, `nav` or `frames.toml`
+- [ ] Rename an id or a key, with everything that uses it
+- [ ] New topics from templates
+- [ ] A new project in each format
+
+## 3. The window
+
+- [ ] Move the shared parts out of Pyroxene into crates: editor, theme, fonts, Git, spelling
+- [ ] The topic tree, tabs, source editor and preview
+- [ ] Problems as you type, and going to the place
+- [ ] Notes from a Pyroxene folder (how is still open, see below)
+
+## 4. Publishing
+
+- [ ] Search on the website
+- [ ] PDF through Typst
+- [ ] Your own templates for the website
+- [ ] Conditions, variables and several outputs from one source, as in Flare
+
+## 5. The visual editor
+
+- [ ] Writing DITA and DocBook without seeing the tags, as in FrameMaker or Oxygen's Author mode
+
+## 6. Between formats
+
+- [ ] Converting a project from one format to another. This can lose things, so it makes a copy and lists what it lost.
+
+## Later
+
+API reference from OpenAPI, .NET or SQL; translation with XLIFF; reviewing and change tracking; AI through ACP, as planned
+for Pyroxene.
+
+## To check
+
+- [ ] Windows and macOS. Everything so far ran on Linux only. CI runs the tests on all three, from the first push.
+- [ ] HTML inside a Markdown file: its images are published, but its links aren't checked, and `mv` lists them instead of
+  changing them.
+
+## Open questions
+
+- **`frames.toml` or `SUMMARY.md` for plain Markdown?** mdBook and GitBook keep the tree in a `SUMMARY.md`: a Markdown list of
+  links that people can read and other tools open. That may suit "no lock-in" better than a file only Frames knows.
+- **Notes from Pyroxene:** copied in as new topics, linked so that a topic can be refreshed when its note changes, or shown
+  alongside to read and quote from.

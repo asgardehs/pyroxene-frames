@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE task PUBLIC "-//OASIS//DTD DITA Task//EN" "task.dtd">
+<task id="set-timer">
+  <title>Setting the timer</title>
+  <taskbody>
+    <steps>
+      <step id="start"><cmd>Turn the dial to the hour watering starts.</cmd></step>
+      <step><cmd>Press <uicontrol>Set</uicontrol>.</cmd></step>
+    </steps>
+    <example>
+      <simpletable>
+        <sthead><stentry>Plants</stentry><stentry>Minutes a day</stentry></sthead>
+        <strow><stentry>Seedlings</stentry><stentry>5</stentry></strow>
+        <strow><stentry>Tomatoes</stentry><stentry>20</stentry></strow>
+      </simpletable>
+    </example>
+  </taskbody>
+</task>

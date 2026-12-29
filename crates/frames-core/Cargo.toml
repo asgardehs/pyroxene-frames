@@ -1,0 +1,25 @@
+[package]
+name = "frames-core"
+description = "Opens, checks, edits and publishes DITA, DocBook, MkDocs and Markdown projects"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+
+[dependencies]
+# The same Markdown parser as Pyroxene, so both apps read a note the same way.
+pulldown-cmark = { version = "0.13.6", default-features = false }
+# Reads mkdocs.yml. Chosen over yaml-rust2 (Pyroxene's) because it says where a value ends as well as
+# where it starts, and an edit needs both.
+saphyr-parser = "0.5"
+# Reads frames.toml, with positions.
+toml = { version = "1.2", default-features = false, features = ["parse", "std"] }
+# .gitignore rules, which MkDocs also uses for exclude_docs.
+ignore = "0.4.35"
+# MkDocs makes heading ids from the decomposed form of the text.
+unicode-normalization = "0.1"
+
+[dev-dependencies]
+tempfile = "3"
+# A second opinion on the XML parser.
+roxmltree = "0.21"

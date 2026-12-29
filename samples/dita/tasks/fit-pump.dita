@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE task PUBLIC "-//OASIS//DTD DITA Task//EN" "task.dtd">
+<task id="fit-pump">
+  <title>Fitting the pump</title>
+  <taskbody>
+    <prereq><note conkeyref="shared/unplug"/></prereq>
+    <steps>
+      <step><cmd>Fill the tank to the line.</cmd></step>
+      <step><cmd>Push the pump onto the outlet until it clicks.</cmd>
+        <stepresult>The green light comes on.</stepresult></step>
+    </steps>
+    <postreq>Now go on to <xref href="set-timer.dita"/>.</postreq>
+  </taskbody>
+</task>

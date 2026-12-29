@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE concept PUBLIC "-//OASIS//DTD DITA Concept//EN" "concept.dtd">
+<concept id="overview">
+  <title>How the <keyword keyref="product"/> works</title>
+  <shortdesc>A pump takes water from the tank to the trays, when the timer tells it to.</shortdesc>
+  <conbody>
+    <fig id="system">
+      <title>The parts of the system</title>
+      <image href="../images/system.svg"><alt>A tank, a pump and a tray of plants</alt></image>
+    </fig>
+    <p>Start with <xref keyref="fit-pump"/>, and then <xref href="../tasks/set-timer.dita#set-timer/start">choose when it
+      starts</xref>.</p>
+  </conbody>
+</concept>

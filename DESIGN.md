@@ -1,0 +1,98 @@
+# Pyroxene Frames design notes
+
+*Why* Frames is built the way it is. [CLAUDE.md](CLAUDE.md) says how the code is laid out, [FEATURES.md](FEATURES.md)
+what's planned. When a decision here changes, update this file in the same change.
+
+## What it is
+
+An application for writing documentation in several formats: DITA, DocBook, MkDocs and plain Markdown. It started as a
+clean-room take on Documentation Monster, and goes further: what Documentation Monster, MadCap Flare,
+FrameMaker and Oxygen XML do between them, as open source.
+
+It keeps to the three principles of [Asgard EHS](https://asgardehs.github.io/):
+- **Local-first.** Nothing goes online. A schema or an image on the web is never fetched.
+- **Single binary.** DITA doesn't need Java and the DITA Open Toolkit, and MkDocs doesn't need Python. That's why Frames
+  has readers of its own for all four.
+- **Graceful degradation.** Frames works without other tools, and a project works without Frames. What Frames doesn't
+  support is reported, never dropped quietly.
+
+## Decided on 2026-12-28
+
+**The files are the project; there is no Frames format to move into.** The files belong to the person who wrote them, and
+no vendor lock-in is a core belief of this project. So the tree lives where each format keeps it: the `.ditamap`,
+`mkdocs.yml`, or the DocBook book itself. This replaces the single project file of the first plan. Only plain
+Markdown has no tree of its own, so an optional `frames.toml` can hold it.
+
+*Considered:* one project file for every format (existing projects would have to be imported, and the map kept in step),
+and converting everything into one format (whatever that format can't say would be lost).
+
+**The specifications decide.** Each format is read as its specification says, and where there's a reference program, its
+behaviour is the test: MkDocs for MkDocs, the DITA Open Toolkit for DITA.
+
+**The source editor comes first, the visual one later.** The first window edits tags, with completion from the schema,
+validation and a preview. A view like Oxygen's Author mode or FrameMaker's is still a goal, but egui has no rich text
+editor, so it has to be built from nothing. What it needs is prepared for: a tree that knows the place of every part, and
+edits that are replacements of text.
+
+**The engine and command line come before the window,** to prove four formats fit one design while it's cheap to change.
+
+**A repository of its own.** The engine needs almost nothing from Pyroxene. When the window starts, the parts both need
+(editor, theme, Git, Typst publishing) move out of Pyroxene into shared crates, one at a time.
+
+## How it's built, and why
+
+**An edit replaces bytes; files are never written out from a model.** Most tools read a file into objects and write it
+again from those. Then a renamed topic also reorders attributes, changes quotes and loses comments, and the Git diff is
+full of lines nobody touched. Here every reader keeps the place of what it finds, and a change is a list of `Edit`s: these
+bytes become this text. Whatever Frames doesn't understand, it can't damage.
+
+**An XML parser of our own** (`xml.rs`). The Rust ones either stop at the first mistake or don't keep places, entity
+references and CDATA. An editor needs all of that, and it needs a tree for a file that's half typed. The risk of writing
+one is getting it wrong, so it's tested three ways: every file has to come out as it went in, `roxmltree` has to agree
+on what's well-formed, and cutting a file off anywhere mustn't stop it.
+
+**One document model, one way only** (`doc.rs`). Every format is turned into the same blocks to be shown and published,
+so there's one HTML writer, and later one Typst writer and one preview. DITA and DocBook say more than that model holds,
+so nothing is ever saved from it.
+
+**Every reference looks the same** (`reference.rs`). A `conref`, an `xi:include`, a Markdown link and a `nav` entry are all
+"these bytes name that file". Checking links and moving files are each written once.
+
+**A move is checked before anything is written** (`relocate.rs`). `Files` lays the change over the disk, everything is
+read again as it would be, and each reference has to lead where it did. If one doesn't, nothing is changed. It looks
+through a folder and not only the open project, because two maps can share a topic. What can't be updated for certain,
+such as a name in a comment or a plugin's settings, is listed for a person to look at.
+
+**`Files` is also how the window will work.** An editor's unsaved text goes over the file, so links are checked against
+what's on the screen.
+
+**pulldown-cmark reads all Markdown,** as in Pyroxene. MkDocs itself uses Python-Markdown, which differs in small ways.
+The extensions that put an indented block under a line (`!!! note`) are taken out first, because CommonMark would take the
+block for code. Heading ids follow Python-Markdown's own rules, because links depend on them.
+
+**The website needs no server and no script.** Links name `index.html` in full, so it works opened from a folder.
+
+**Files are untrusted.** They can come from anyone. Entities that multiply, files that include themselves and nesting
+without end all stop with a message. Frames deletes only files it made, which it keeps a list of in `.frames-site`.
+
+## Clean room
+
+Frames is built only from Documentation Monster's public website and documentation, and what any user of it sees. Nobody
+decompiles it, reads its installed files or copies its code, and Frames doesn't use its project format or its template
+syntax. The same goes for Flare, FrameMaker and Oxygen. DITA, DocBook and MkDocs are open, and
+are implemented from their specifications and documentation.
+
+## What was checked, on 2026-12-28
+
+Against real projects: the DITA Open Toolkit's documentation, both DocBook guides, MkDocs' and mdBook's own documentation.
+- 3,549 XML files came out of the parser byte for byte as they went in. 2,242 of them could be compared with `roxmltree`
+  (it doesn't know entities from other files), and it agreed on which are well-formed.
+- 198 moves of files and folders were tried without carrying them out. 195 left every link leading where it did, and 3
+  were refused with a reason: an `mkdocs.yml` and its pages have to move together.
+- The DITA guide was published by Frames and by DITA-OT 4.4.2. On the 217 pages both make, Frames had 98.8% of
+  DITA-OT's words, and all of them on at least half the pages. The rest is what's listed as unsupported.
+- MkDocs 1.6 and Frames gave the same addresses, order and heading ids for a project made to try the odd cases.
+- After Frames renamed files in the samples, DITA-OT and `mkdocs build --strict` built them without a message, and DocBook
+  5.1's schema accepted the book.
+
+`tests/corpus.rs` repeats the first two on any folder of projects.

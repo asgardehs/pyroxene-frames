@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE book [
+  <!ENTITY product "Drip 200">
+]>
+<book xmlns="http://docbook.org/ns/docbook" xmlns:xlink="http://www.w3.org/1999/xlink"
+      xmlns:xi="http://www.w3.org/2001/XInclude" version="5.1" xml:lang="en-GB">
+  <info>
+    <title>Watering guide</title>
+  </info>
+  <chapter xml:id="overview">
+    <title>How the &product; works</title>
+    <para>A pump takes water from the tank to the trays, when the timer tells it to.</para>
+    <figure xml:id="system">
+      <title>The parts of the system</title>
+      <mediaobject>
+        <alt>A tank, a pump and a tray of plants</alt>
+        <imageobject><imagedata fileref="images/system.svg"/></imageobject>
+      </mediaobject>
+    </figure>
+    <para>Start with <xref linkend="fit-pump"/>, and then <link linkend="start">choose when it starts</link>.</para>
+  </chapter>
+  <!-- Each part of setting up is in a file of its own. -->
+  <part xml:id="setting-up">
+    <title>Setting up</title>
+    <xi:include href="fit-pump.xml"/>
+    <xi:include href="set-timer.xml"/>
+  </part>
+</book>

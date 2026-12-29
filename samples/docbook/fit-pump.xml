@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<chapter xmlns="http://docbook.org/ns/docbook" xmlns:xlink="http://www.w3.org/1999/xlink" version="5.1" xml:id="fit-pump">
+  <title>Fitting the pump</title>
+  <warning>
+    <para>Unplug the pump before you open it.</para>
+  </warning>
+  <procedure>
+    <step><para>Fill the tank to the line.</para></step>
+    <step><para>Push the pump onto the outlet until it clicks. The green light comes on.</para></step>
+  </procedure>
+  <para>Now go on to <xref linkend="set-timer"/>.</para>
+</chapter>

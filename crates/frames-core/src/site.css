@@ -1,0 +1,81 @@
+/* Dagr by day, Nótt by night: Pyroxene's own colours. */
+:root {
+  color-scheme: light dark;
+  --page: light-dark(#f5f1e4, #1a1f2e);
+  --side: light-dark(#ede9db, #161b26);
+  --code: light-dark(#fbf8ec, #0c0f16);
+  --line: light-dark(#bcb8ab, #30374a);
+  --text: light-dark(#1f2330, #e6e4da);
+  --quiet: light-dark(#5c5b4b, #969db0);
+  --link: light-dark(#1a5b8f, #6eb8d6);
+  --good: light-dark(#2a6e3f, #8dc776);
+  --care: light-dark(#8f5c18, #e8a25c);
+  --bad: light-dark(#a0351f, #e35f5b);
+}
+
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--page); color: var(--text); font: 1rem/1.6 system-ui, sans-serif; }
+a { color: var(--link); }
+:focus-visible { outline: 2px solid var(--link); outline-offset: 2px; }
+
+.skip { position: absolute; left: -999rem; }
+.skip:focus { left: 1rem; top: 1rem; padding: .5rem 1rem; background: var(--page); }
+header { padding: .8rem 1.5rem; background: var(--side); border-bottom: 1px solid var(--line); font-weight: 600; }
+header a { color: inherit; text-decoration: none; }
+
+.columns { display: grid; grid-template-columns: 18rem minmax(0, 1fr); align-items: start; }
+.columns > nav { position: sticky; top: 0; max-height: 100vh; overflow: auto; padding: 1rem 1.5rem; font-size: .92rem; }
+nav summary { color: var(--quiet); cursor: pointer; }
+nav ul { list-style: none; margin: 0; padding-left: .9rem; }
+nav details > ul { padding-left: 0; }
+nav li { margin: .3rem 0; }
+nav li > a { text-decoration: none; }
+nav li > a:hover { text-decoration: underline; }
+nav li > span { color: var(--quiet); }
+nav [aria-current] { font-weight: 700; color: var(--text); }
+
+main { max-width: 50rem; width: 100%; padding: 1rem 2rem 4rem; overflow-wrap: break-word; }
+h1, h2, h3, h4, h5, h6 { line-height: 1.25; margin: 1.8em 0 .6em; }
+h1 { margin-top: .6em; }
+img { max-width: 100%; height: auto; }
+code, kbd, pre { font-family: ui-monospace, Consolas, monospace; font-size: .9em; }
+:not(pre) > code, kbd { padding: .1em .35em; border-radius: 4px; background: var(--code); }
+kbd { border: 1px solid var(--line); }
+pre { padding: 1rem; overflow: auto; border: 1px solid var(--line); border-radius: 8px; background: var(--code); }
+pre > code { font-size: 1em; }
+blockquote { margin: 1rem 0; padding-left: 1rem; border-left: 3px solid var(--line); color: var(--quiet); }
+hr { border: 0; border-top: 1px solid var(--line); }
+dt { font-weight: 600; }
+dd { margin: 0 0 .8rem 1.5rem; }
+figure { margin: 1.5rem 0; }
+figcaption, caption { color: var(--quiet); font-size: .92rem; text-align: left; }
+
+.table { overflow: auto; margin: 1rem 0; }
+table { border-collapse: collapse; }
+th, td { padding: .45rem .7rem; border: 1px solid var(--line); text-align: left; vertical-align: top; }
+th { background: var(--side); }
+
+.note, .tab { margin: 1rem 0; padding: .1rem 1rem; border: 1px solid var(--line); border-radius: 8px; }
+.note { --mark: var(--link); border-left: 4px solid var(--mark); background: var(--side); }
+.note-title, .tab-title { font-weight: 600; }
+.note-title { color: var(--mark); }
+.note.tip, .note.hint, .note.success, .note.example { --mark: var(--good); }
+.note.warning, .note.caution, .note.important, .note.attention, .note.notice { --mark: var(--care); }
+.note.danger, .note.error, .note.failure, .note.bug { --mark: var(--bad); }
+
+.broken { text-decoration: underline wavy var(--bad); }
+.footnotes { margin-top: 3rem; border-top: 1px solid var(--line); font-size: .92rem; }
+.steps { display: flex; gap: 1rem; justify-content: space-between; margin-top: 3rem; }
+.steps a { padding: .6rem 1rem; border: 1px solid var(--line); border-radius: 8px; text-decoration: none; }
+.steps [rel=next] { margin-left: auto; text-align: right; }
+.steps small { display: block; color: var(--quiet); }
+
+@media (max-width: 55rem) {
+  .columns { display: block; }
+  .columns > nav { position: static; max-height: 14rem; border-bottom: 1px solid var(--line); }
+  main { padding: 1rem 1.5rem 3rem; }
+}
+@media print {
+  .columns { display: block; }
+  header, .columns > nav, .steps, .skip { display: none; }
+}
