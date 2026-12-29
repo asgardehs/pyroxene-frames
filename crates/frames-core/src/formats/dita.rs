@@ -8,6 +8,7 @@ use crate::doc::*;
 use crate::files::Files;
 use crate::formats::is_markdown;
 use crate::formats::markdown::{self, capitalized};
+use crate::formats::schemas;
 use crate::formats::xmlfile::{El, Key, Loader, Render, Vocabulary, references_in, target_of};
 use crate::paths::{self, extension, folder};
 use crate::project::{Format, Node, NodeTo, Page, Project, Result, Severity, Spot, error};
@@ -705,6 +706,7 @@ impl<'a> Dita<'a> {
             }
             self.project.sources.push((file.source.clone(), references));
         }
+        schemas::check_dita(&mut self.loader);
         self.project.problems.append(&mut self.loader.problems);
     }
 }
@@ -923,8 +925,7 @@ impl<'a> Render<'a> for Dita<'a> {
                     "delim", "oper", "div", "linktext",
                 ];
                 if !QUIET.contains(&name) && el.attr("class").is_none() && self.unknown.insert(name.to_string()) {
-                    let message = format!("Frames doesn't know <{name}>, so its text is shown without any style");
-                    self.loader.report(el, Severity::NotYet, message);
+                    self.loader.report(el, Severity::NotYet, schemas::unknown_element(name));
                 }
                 out.extend(body);
                 return out;

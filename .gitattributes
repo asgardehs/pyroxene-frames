@@ -1,0 +1,2 @@
+# The schemas are published by OASIS and the W3C, and stay exactly as they are.
+/crates/frames-core/schemas/** -text linguist-vendored

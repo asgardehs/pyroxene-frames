@@ -108,6 +108,21 @@ block for code. Heading ids follow Python-Markdown's own rules, because links de
 **Files are untrusted.** They can come from anyone. Entities that multiply, files that include themselves and nesting
 without end all stop with a message. Frames deletes only files it made, which it keeps a list of in `.frames-site`.
 
+**A RELAX NG validator of our own** (`relaxng.rs`). DITA 1.3's reference schemas and DocBook 5's are in RELAX NG. Checking
+is half of what an editor needs. The other half is "what can go here?", and it's the same question asked earlier. The
+validator works by derivatives, James Clark's published method: after each element there's a pattern that says what may
+come next, so both answers come from one place.
+
+*Considered:* the `relax-ng` crate, the best of a few young ones. It says what's wrong, but it can't be asked what's allowed.
+
+**The schemas are in the program, exactly as published** (`schemas/`). OASIS's licence doesn't let them be changed, and
+unchanged files are easy to replace. They add 4 MB to the program. A file is checked against the document type it names. One
+that names another, such as a specialization or DITA 2.0, isn't checked, and `frames check` says so. DocBook adds rules in
+Schematron, hundreds in only a few shapes: the common shapes are followed, and the rest are reported where they count.
+
+**A document is checked as it reads, not as it's stored.** Entities and included files are in place, so a chapter in its own
+file is checked where the book puts it. When a part is missing, that's reported once, and not also as an unfinished chapter.
+
 ## Clean room
 
 Frames is built only from Documentation Monster's public website and documentation, and what any user of it sees. Nobody
@@ -129,3 +144,13 @@ Against real projects: the DITA Open Toolkit's documentation, both DocBook guide
   5.1's schema accepted the book.
 
 `tests/corpus.rs` repeats the first two on any folder of projects.
+
+For the schemas, on 2026-12-29:
+- James Clark's test suite for RELAX NG: right in all 554 of the verdicts that Frames has an answer to. Six of its schemas
+  use what the built-in ones don't (`xml:base`, `QName`, `double`), and Frames says it can't read them.
+- Jing, the validator in the DITA Open Toolkit: the same verdict on about 48,700 files, which were real DITA and DocBook ones
+  and copies damaged at random. More than half were invalid.
+- Every topic and map in the DITA guide follows its schema. The reference guide of DocBook xslTNG doesn't: it uses elements
+  that DocBook doesn't have. Jing finds the same.
+
+`tests/schemas.rs` repeats the first two, and says what it needs.

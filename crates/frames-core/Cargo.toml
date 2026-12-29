@@ -18,6 +18,8 @@ toml = { version = "1.2", default-features = false, features = ["parse", "std"] 
 ignore = "0.4.35"
 # MkDocs makes heading ids from the decomposed form of the text.
 unicode-normalization = "0.1"
+# The patterns in the DITA and DocBook schemas. `ignore` brings it in already.
+regex-automata = { version = "0.4", default-features = false, features = ["std", "syntax", "meta", "nfa-pikevm", "unicode-perl", "unicode-gencat"] }
 
 [dev-dependencies]
 tempfile = "3"

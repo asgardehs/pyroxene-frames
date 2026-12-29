@@ -28,7 +28,9 @@ cargo run -- check samples/dita
 FRAMES_CORPUS=~/projects cargo test --release --test corpus -- --ignored --nocapture   # real projects, unchanged by it
 ```
 
-Run the last one after changing `xml.rs`, `reference.rs`, `relocate.rs` or how a format finds references.
+Run the corpus test after changing `xml.rs`, `reference.rs`, `relocate.rs` or how a format finds references. After changing
+`relaxng.rs` or `schemas.rs`, run `tests/schemas.rs` in the same way: it compares Frames with Jing, and its first lines say
+what it needs.
 
 ## Layout of `frames-core`
 
@@ -40,7 +42,11 @@ Run the last one after changing `xml.rs`, `reference.rs`, `relocate.rs` or how a
 - `doc.rs`: the blocks every format becomes, to be shown. Never a source to save from.
 - `project.rs`: `Project`: the tree, pages, anchors and problems, and the checks that are the same for every format.
 - `formats/`: `mod.rs` works out the format. `mkdocs.rs` and `plain.rs` use `markdown.rs`; `dita.rs` and `docbook.rs` use
-  `xmlfile.rs` (entities, XInclude, references, CALS tables, and the `Render` trait).
+  `xmlfile.rs` (entities, XInclude, references, CALS tables, and the `Render` trait). `schemas.rs` picks the schema for a
+  file, checks it, and answers what can go at a place (`allowed_at`).
+- `relaxng.rs`: the RELAX NG validator. It knows nothing of DITA or DocBook.
+- `../schemas/`: the schemas as OASIS and the W3C publish them. **Never edit one:** their licences don't allow it. `build.rs`
+  puts them in the program.
 - `relocate.rs`: `frames mv`. A new kind of reference has to be found by the format's `references` function, or a move will
   miss it.
 - `site.rs`, `site.css`: the website. The colours are Pyroxene's Dagr and Nótt.

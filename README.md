@@ -21,7 +21,7 @@ and the order of attributes stay as you left them.
 
 ```sh
 frames tree samples/dita                  # the topics, as a tree
-frames check samples/dita                 # broken links, missing files, XML that isn't well-formed
+frames check samples/dita                 # broken links, missing files, and what the schema doesn't allow
 frames build samples/dita -o site         # a website, which opens straight from the folder
 frames mv old.dita new.dita --dry-run     # what renaming a file or folder would change
 frames mv old.dita new.dita               # does it, and updates every link to it
@@ -37,8 +37,10 @@ frames mv old.dita new.dita               # does it, and updates every link to i
 | Markdown | `frames.toml` if there is one, or the folders | GitHub's tables, task lists, footnotes and alerts |
 
 **What it can't do yet, it says.** `frames check` lists what a project uses that Frames doesn't support, such as DITAVAL
-filtering or an MkDocs plugin, so you know when what you see isn't the whole of it. It doesn't validate against the DITA
-and DocBook schemas yet.
+filtering or an MkDocs plugin, so you know when what you see isn't the whole of it.
+
+**It knows the schemas.** DITA 1.3 and DocBook 5.0 to 5.2 are built in, so a misplaced element or a wrong attribute is found
+with its line, and without Java or a download. DocBook 4 and your own specializations aren't checked against a schema yet.
 
 Everything is in the one program. It needs no Java, Python or network.
 
