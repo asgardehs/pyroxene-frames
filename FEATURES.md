@@ -31,8 +31,13 @@ Goes first, because the source editor's completion needs the same thing.
 
 ## 3. The window
 
-- [ ] Move the shared parts out of Pyroxene into crates: editor, theme, fonts, Git, spelling
+Tauri 2, React and CodeMirror 6. [DESIGN.md](DESIGN.md#decided-on-2026-12-29-the-window) says why, and the rules for it.
+
+- [ ] **A small window first:** open a sample, edit it with completion and a live preview. Measure startup, memory and typing
+  in a large file, on Linux and Windows.
+- [ ] Positions and changes between CodeMirror and the engine, tested with CRLF, mixed line ends and emoji
 - [ ] The topic tree, tabs, source editor and preview
+- [ ] Move the shared parts out of Pyroxene into crates: Git and spelling
 - [ ] Problems as you type, and going to the place
 - [ ] Notes from a Pyroxene folder (how is still open, see below)
 
@@ -45,7 +50,8 @@ Goes first, because the source editor's completion needs the same thing.
 
 ## 5. The visual editor
 
-- [ ] Writing DITA and DocBook without seeing the tags, as in FrameMaker or Oxygen's Author mode
+- [ ] Writing DITA and DocBook without seeing the tags, as in FrameMaker or Oxygen's Author mode. ProseMirror is
+  the likely base.
 
 ## 6. Between formats
 

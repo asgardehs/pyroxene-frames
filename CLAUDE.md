@@ -4,7 +4,8 @@ Guidance for Claude Code when working in this repository.
 
 Pyroxene Frames is a documentation tool for DITA, DocBook, MkDocs and Markdown, in Rust. So far it's an engine
 (`crates/frames-core`) and a command line (`crates/frames-cli`, the `frames` program). `DESIGN.md` has the reasons,
-`FEATURES.md` the plan. Its sibling is Pyroxene (<https://github.com/asgardehs/pyroxene>, on Adam's computer in
+`FEATURES.md` the plan. The window will be Tauri 2 (not 3, which is in alpha) with React and CodeMirror 6; the rules for it
+are in `DESIGN.md`. Its sibling is Pyroxene (<https://github.com/asgardehs/pyroxene>, on Adam's computer in
 `../pyroxene-public`), whose conventions apply here too.
 
 ## Rules that can't be broken
