@@ -4,7 +4,7 @@
 //! of them is open. Nothing is written before the result has been checked. The folder is read again as it would be
 //! afterwards (`Files` lays the change over the disk), and every reference has to lead where it did before.
 
-use crate::files::{Edit, Files, Source, apply};
+use crate::files::{self, Edit, Files, Source, apply};
 use crate::formats::markdown::{self, Options};
 use crate::formats::{MARKDOWN, mkdocs, plain, xmlfile};
 use crate::paths::{self, extension, folder};
@@ -234,7 +234,7 @@ impl Plan {
     pub fn carry_out(&self) -> Result<()> {
         let mut done: Vec<&Change> = vec![];
         let result = self.changes.iter().try_for_each(|c| {
-            write(&c.source.path, &c.source.bytes_with(&c.text))?;
+            files::write(&c.source.path, &c.source.bytes_with(&c.text))?;
             done.push(c);
             Ok(())
         });
@@ -249,7 +249,7 @@ impl Plan {
         let Err(e) = result else { return Ok(()) };
         let stuck: Vec<String> = done
             .iter()
-            .filter(|c| write(&c.source.path, &c.source.bytes_with(&c.source.text)).is_err())
+            .filter(|c| files::write(&c.source.path, &c.source.bytes_with(&c.source.text)).is_err())
             .map(|c| c.source.path.display().to_string())
             .collect();
         Err(Error(if stuck.is_empty() {
@@ -258,25 +258,4 @@ impl Plan {
             format!("Nothing was moved: {e}. These files were changed and couldn't be put back: {}", stuck.join(", "))
         }))
     }
-}
-
-/// Writes a file so that it's either the old one or the new one, whatever happens in between.
-fn write(path: &Path, bytes: &[u8]) -> std::io::Result<()> {
-    use std::io::Write;
-    // through a link, the file it leads to is the one to change
-    let path = std::fs::canonicalize(path)?;
-    let name = path.file_name().unwrap_or_default().to_string_lossy();
-    let temporary = path.with_file_name(format!(".{name}.{}.frames-tmp", std::process::id()));
-    let result = (|| {
-        let mut file = std::fs::OpenOptions::new().write(true).create_new(true).open(&temporary)?;
-        file.write_all(bytes)?;
-        file.set_permissions(std::fs::metadata(&path)?.permissions())?;
-        file.sync_all()?;
-        drop(file);
-        std::fs::rename(&temporary, &path)
-    })();
-    if result.is_err() {
-        let _ = std::fs::remove_file(&temporary);
-    }
-    result
 }

@@ -2,10 +2,12 @@
 
 Guidance for Claude Code when working in this repository.
 
-Pyroxene Frames is a documentation tool for DITA, DocBook, MkDocs and Markdown, in Rust. So far it's an engine
-(`crates/frames-core`) and a command line (`crates/frames-cli`, the `frames` program). `DESIGN.md` has the reasons,
-`FEATURES.md` the plan. The window will be Tauri 2 (not 3, which is in alpha) with React and CodeMirror 6; the rules for it
-are in `DESIGN.md`. Its sibling is Pyroxene (<https://github.com/asgardehs/pyroxene>, on Adam's computer in
+Pyroxene Frames is a documentation tool for DITA, DocBook, MkDocs and Markdown, in Rust. It's an engine
+(`crates/frames-core`), a command line (`crates/frames-cli`, the `frames` program) and a first small window
+(`crates/frames-app` and `ui/`). `DESIGN.md` has the reasons, `FEATURES.md` the plan. The window is Tauri 2 (not 3, which is
+in alpha) with React and CodeMirror 6; the rules for it are in `DESIGN.md`.
+
+Its sibling is Pyroxene (<https://github.com/asgardehs/pyroxene>, on Adam's computer in
 `../pyroxene-public`), whose conventions apply here too.
 
 ## Rules that can't be broken
@@ -32,6 +34,23 @@ Run the corpus test after changing `xml.rs`, `reference.rs`, `relocate.rs` or ho
 `relaxng.rs` or `schemas.rs`, run `tests/schemas.rs` in the same way: it compares Frames with Jing, and its first lines say
 what it needs.
 
+The window needs Node, and on Linux WebKitGTK's development files (Fedora: `webkit2gtk4.1-devel librsvg2-devel`; Debian and
+Ubuntu: `libwebkit2gtk-4.1-dev librsvg2-dev`). Plain `cargo` commands leave it out. Its page has to be built first:
+
+```sh
+cd ui && npm ci --ignore-scripts && npm run build && cd ..     # again after every change in ui/
+cargo run -p frames-app -- samples/dita
+cargo test --workspace && cargo clippy --workspace --all-targets -- -D warnings
+```
+
+## Layout of the window
+
+- `crates/frames-app`: `main.rs` has the window, its commands and what it may open. `engine.rs` holds the project on a thread
+  of its own, and the texts being edited. `measure.rs` is only in a build with `--features measure`.
+- `ui/`: React and CodeMirror. `sync.ts` sends what's typed to the engine; `Preview.tsx` shows the page in a frame without
+  scripts. It never works out anything about a format: that's in `frames-core`.
+- Tauri stays on version 2, and a new npm package needs a reason, as a crate does.
+
 ## Layout of `frames-core`
 
 - `files.rs`: reading files, with unsaved or planned changes laid over the disk. Readers never use `std::fs` themselves.
@@ -39,6 +58,8 @@ what it needs.
 - `yaml.rs`: YAML with places, for `mkdocs.yml`.
 - `reference.rs`: `Reference`, a place in a file that names another, and how to write a new one. A new way of writing one
   is a `Written` variant.
+- `editor.rs`: a file being edited in a window: the editor's places against the file's bytes, line ends, and saving.
+- `completion.rs`: what to offer while someone types XML.
 - `doc.rs`: the blocks every format becomes, to be shown. Never a source to save from.
 - `project.rs`: `Project`: the tree, pages, anchors and problems, and the checks that are the same for every format.
 - `formats/`: `mod.rs` works out the format. `mkdocs.rs` and `plain.rs` use `markdown.rs`; `dita.rs` and `docbook.rs` use

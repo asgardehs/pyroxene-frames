@@ -8,7 +8,9 @@
 //! - **An edit changes only what it's about.** Files are never written out again from what was read. Every reader keeps
 //!   the place of what it finds, and an edit replaces those bytes ([`files::Edit`]).
 
+pub mod completion;
 pub mod doc;
+pub mod editor;
 pub mod files;
 pub mod formats;
 pub mod paths;

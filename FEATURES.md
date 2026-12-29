@@ -45,12 +45,17 @@ Goes first, because the source editor's completion needs the same thing.
 
 Tauri 2, React and CodeMirror 6. [DESIGN.md](DESIGN.md#decided-on-2026-12-29-the-window) says why, and the rules for it.
 
-- [ ] **A small window first:** open a sample, edit it with completion and a live preview. Measure startup, memory and typing
-  in a large file, on Linux and Windows.
-- [ ] Positions and changes between CodeMirror and the engine, tested with CRLF, mixed line ends and emoji
+- [x] **A small window first:** open a project, edit it with completion and a live preview. Measured on Linux
+  and Windows: [DESIGN.md](DESIGN.md#the-small-window-measured) has the figures.
+- [x] Positions and changes between CodeMirror and the engine, tested with CRLF, mixed line ends and emoji
+- [ ] **The design of the window,** worked out with Adam and written down. The rest of this list follows it.
 - [ ] The topic tree, tabs, source editor and preview
 - [ ] Move the shared parts out of Pyroxene into crates: Git and spelling
-- [ ] Problems as you type, and going to the place
+- [ ] Problems as you type, and going to the place. Going to a chapter in a DocBook file with more than one is still missing.
+- [ ] Noticing that another program changed an open file. So far saving is refused then, so nothing is lost.
+- [ ] A very long topic (several MB) in the preview without a pause
+- [ ] A real icon, instead of the placeholder
+- [ ] The licences of the crates and npm packages in the program, before it's given to anyone
 - [ ] Notes from a Pyroxene folder (how is still open, see below)
 
 ## 4. Publishing

@@ -335,7 +335,11 @@ pub fn allowed_at(path: &Path, place: usize, files: &Files) -> Option<Allowed> {
     let root = loader.root(path)?;
     let doc = root.file.doc.clone();
     let mut chain = vec![Placed::root(root.clone())];
-    let in_tag = |id: NodeId| doc.element(id).is_some_and(|e| e.start_tag.start < place && place < e.start_tag.end);
+    let in_tag = |id: NodeId| doc.element(id).is_some_and(|e| {
+        // a tag whose end is missing goes on for as long as it's being typed
+        let end = e.start_tag.end + usize::from(!root.file.source.text[e.start_tag.clone()].ends_with('>'));
+        e.start_tag.start < place && place < end
+    });
     let has = |id: NodeId| {
         let whole = &doc.nodes[id].span;
         // just after its last character is outside it, unless its end tag is still missing

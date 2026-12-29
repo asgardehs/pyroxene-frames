@@ -1,5 +1,7 @@
 [workspace]
-members = ["crates/frames-core", "crates/frames-cli"]
+members = ["crates/frames-core", "crates/frames-cli", "crates/frames-app"]
+# The window needs a webview's development files and a built `ui/`, so it's only built when it's named.
+default-members = ["crates/frames-core", "crates/frames-cli"]
 resolver = "3"
 
 [workspace.package]

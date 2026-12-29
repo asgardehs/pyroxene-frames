@@ -26,7 +26,7 @@ trying to get done, not only what you'd add.
 **Ask first about anything bigger than a small fix.** Open an issue before you start, so you don't spend an
 evening on something that won't go in.
 
-You need [Rust](https://rustup.rs) 1.92 or newer.
+You need [Rust](https://rustup.rs) 1.92 or newer. The window needs more: [README.md](README.md#build-it) says what.
 
 ```sh
 cargo run -- check samples/dita              # build and start it

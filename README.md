@@ -6,7 +6,8 @@ as they are.**
 It's the companion of [Pyroxene](https://github.com/asgardehs/pyroxene), for manuals instead of notes. The aim is one
 application that does what people now use Documentation Monster, MadCap Flare, FrameMaker and Oxygen XML for.
 
-**Where it is now:** the engine and a command line. There's no window yet. [FEATURES.md](FEATURES.md) has the plan.
+**Where it is now:** the engine, a command line, and a first small window to try out: a source editor that knows the
+schema, with a live preview. [FEATURES.md](FEATURES.md) has the plan.
 
 ## Your files are the project
 
@@ -42,7 +43,7 @@ filtering or an MkDocs plugin, so you know when what you see isn't the whole of 
 **It knows the schemas.** DITA 1.3 and DocBook 5.0 to 5.2 are built in, so a misplaced element or a wrong attribute is found
 with its line, and without Java or a download. DocBook 4 and your own specializations aren't checked against a schema yet.
 
-Everything is in the one program. It needs no Java, Python or network.
+The `frames` command is one program. It needs no Java, Python or network.
 
 ## Build it
 
@@ -51,6 +52,14 @@ You need [Rust](https://rustup.rs) 1.92 or newer.
 ```sh
 cargo build --release      # makes target/release/frames
 cargo test
+```
+
+The window also needs [Node](https://nodejs.org), and on Linux WebKitGTK's development files (Fedora: `webkit2gtk4.1-devel
+librsvg2-devel`; Debian and Ubuntu: `libwebkit2gtk-4.1-dev librsvg2-dev`):
+
+```sh
+cd ui && npm ci --ignore-scripts && npm run build && cd ..
+cargo run --release -p frames-app -- samples/dita
 ```
 
 [DESIGN.md](DESIGN.md) says why it's built the way it is, and [CLAUDE.md](CLAUDE.md) how the code is laid out.
