@@ -1,0 +1,30 @@
+{
+  "$schema": "https://schema.tauri.app/config/2",
+  "productName": "Pyroxene Frames",
+  "identifier": "io.github.asgardehs.pyroxene-frames",
+  "build": {
+    "beforeDevCommand": { "script": "npm run dev", "cwd": "../../ui" },
+    "devUrl": "http://localhost:5173",
+    "frontendDist": "../../ui/dist"
+  },
+  "app": {
+    "windows": [],
+    "security": {
+      "csp": {
+        "default-src": "'none'",
+        "script-src": "'self'",
+        "style-src": "'self' 'unsafe-inline' preview: http://preview.localhost",
+        "img-src": "'self' data: preview: http://preview.localhost",
+        "connect-src": "ipc: http://ipc.localhost",
+        "frame-src": "preview: http://preview.localhost",
+        "form-action": "'none'"
+      },
+      "dangerousDisableAssetCspModification": ["style-src"]
+    }
+  },
+  "bundle": {
+    "active": false,
+    "icon": ["icons/icon.png", "icons/icon.ico"],
+    "windows": { "webviewInstallMode": { "type": "offlineInstaller" } }
+  }
+}

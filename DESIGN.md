@@ -12,7 +12,7 @@ FrameMaker and Oxygen XML do between them, as open source.
 It keeps to the three principles of [Asgard EHS](https://asgardehs.github.io/):
 - **Local-first.** Nothing goes online. A schema or an image on the web is never fetched.
 - **Single binary.** DITA doesn't need Java and the DITA Open Toolkit, and MkDocs doesn't need Python. That's why Frames
-  has readers of its own for all four. The window will be one program too, but it draws with the system's own webview
+  has readers of its own for all four. The window is one program too, but it draws with the system's own webview
   (see 2026-12-29).
 - **Graceful degradation.** Frames works without other tools, and a project works without Frames. What Frames doesn't
   support is reported, never dropped quietly.
@@ -71,6 +71,36 @@ editor weighed more.
   project, so a remote image or script in a document isn't loaded. On Windows, the installer carries WebView2 with it:
   by default Tauri's downloads it if it's missing.
 - **The preview is untrusted.** It shows documents that anyone may have written, so it can't run scripts or call Rust.
+
+### The small window, measured
+
+Built on 2026-12-29 to find out whether Tauri works for Frames (`crates/frames-app` and `ui/`). On Linux it does. Measured on
+Fedora 45 with WebKitGTK 2.54, a Ryzen 7 5800X and an AMD graphics card, in a KDE Wayland session without a screen:
+
+| | Sample | DITA-OT's guide, 231 pages | One topic of 0.7 MB | One topic of 3.7 MB |
+|---|---|---|---|---|
+| Start, until the text is there | 0.6 s | 0.7 s | 0.5 s | 0.9 s |
+| Memory, after typing | 270 MB | 340 MB | 390 MB | 900 MB |
+| A key, until it's on the screen: the middle one | 16 ms | 5 ms | 6 ms | 14 ms |
+| The slowest of 120 keys | 22 ms | 20 ms | 20 ms | 876 ms |
+| "What can go here?" | 1 ms | 1 ms | 39 ms | 190 ms |
+| Checking the whole project again | 1 ms | 63 ms | 21 ms | 122 ms |
+
+- **Typing keeps up,** in everything but a topic of several megabytes. There, one key had to wait while the new preview was
+  put in: the preview and the editor share a thread in the webview.
+- **The window wasn't blank,** on X11 or on Wayland. NVIDIA cards weren't tried.
+- **Not measured yet:** Windows and macOS. `cargo run --release -p frames-app --features measure` does it, with a page that
+  was built with `npx vite build --mode measure`.
+
+What it taught us:
+- **The engine has a thread of its own.** It shares what it read with `Rc`, so it can't move between threads. Requests wait
+  their turn, which also keeps typing and checking in order.
+- **Every change says which version of the text it's for,** and how long the text is after it. If the two don't agree, nothing
+  more is accepted, rather than saving something nobody typed.
+- **The preview's frame has `allow-same-origin`,** so that a new version can be put in without losing the scroll position.
+  That's safe only because scripts are off in it. Never add `allow-scripts` beside it.
+- **WebKit doesn't tell the window about clicks in a frame without scripts.** So Rust sees where a link goes, stops it, and
+  tells the window (`on_navigation` in `main.rs`).
 
 ## How it's built, and why
 

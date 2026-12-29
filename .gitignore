@@ -2,3 +2,5 @@
 /site
 # Notes that are only for us
 /DOCS-APP.md
+# .vscode is a directory that stores project-specific settings for Visual Studio Code. It is not necessary to include it in version control, becuase it can contain user-specific configurations that may not be relevant to other developers working on the same project.
+.vscode

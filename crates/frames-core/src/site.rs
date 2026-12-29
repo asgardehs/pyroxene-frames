@@ -11,7 +11,9 @@ use std::path::{Component, Path, PathBuf};
 
 /// Lists the files Frames put in the folder, so that it only ever removes its own.
 const LIST: &str = ".frames-site";
-const STYLE: &str = "_frames/style.css";
+/// The style sheet of every page, and where it goes.
+pub const STYLE: &str = "_frames/style.css";
+pub const STYLE_SHEET: &str = include_str!("site.css");
 
 pub struct Built {
     pub pages: usize,
@@ -45,7 +47,7 @@ pub fn build(project: &Project, files: &Files, out: &Path) -> Result<Built> {
     if !written.keys().any(|k| k.eq_ignore_ascii_case("index.html")) {
         written.insert("index.html".into(), site.front_page().into_bytes());
     }
-    written.insert(STYLE.into(), include_bytes!("site.css").to_vec());
+    written.insert(STYLE.into(), STYLE_SHEET.into());
     for file in &project.extra_files {
         site.copy(file);
     }
@@ -73,6 +75,13 @@ pub fn build(project: &Project, files: &Files, out: &Path) -> Result<Built> {
         std::fs::copy(from, &path).map_err(failed(from))?;
     }
     Ok(Built { pages: project.pages.len(), files: site.copies.len() })
+}
+
+/// One page as [`build`] would write it, and the other files it can show, by the names it uses for them.
+pub fn page(project: &Project, files: &Files, number: usize) -> (String, BTreeMap<String, PathBuf>) {
+    let mut site = Site::new(project, files);
+    let html = site.page(number);
+    (html, site.copies.into_iter().map(|(file, name)| (name, file)).collect())
 }
 
 struct Site<'a> {
