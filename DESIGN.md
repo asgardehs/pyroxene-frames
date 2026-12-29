@@ -12,7 +12,8 @@ FrameMaker and Oxygen XML do between them, as open source.
 It keeps to the three principles of [Asgard EHS](https://asgardehs.github.io/):
 - **Local-first.** Nothing goes online. A schema or an image on the web is never fetched.
 - **Single binary.** DITA doesn't need Java and the DITA Open Toolkit, and MkDocs doesn't need Python. That's why Frames
-  has readers of its own for all four.
+  has readers of its own for all four. The window will be one program too, but it draws with the system's own webview
+  (see 2026-12-29).
 - **Graceful degradation.** Frames works without other tools, and a project works without Frames. What Frames doesn't
   support is reported, never dropped quietly.
 
@@ -30,14 +31,46 @@ and converting everything into one format (whatever that format can't say would 
 behaviour is the test: MkDocs for MkDocs, the DITA Open Toolkit for DITA.
 
 **The source editor comes first, the visual one later.** The first window edits tags, with completion from the schema,
-validation and a preview. A view like Oxygen's Author mode or FrameMaker's is still a goal, but egui has no rich text
-editor, so it has to be built from nothing. What it needs is prepared for: a tree that knows the place of every part, and
-edits that are replacements of text.
+validation and a preview. A view like Oxygen's Author mode or FrameMaker's is still a goal. What it needs is prepared for:
+a tree that knows the place of every part, and edits that are replacements of text.
 
 **The engine and command line come before the window,** to prove four formats fit one design while it's cheap to change.
 
 **A repository of its own.** The engine needs almost nothing from Pyroxene. When the window starts, the parts both need
-(editor, theme, Git, Typst publishing) move out of Pyroxene into shared crates, one at a time.
+(Git, spelling, Typst publishing) move out of Pyroxene into shared crates, one at a time.
+
+## Decided on 2026-12-29: the window
+
+**Tauri 2, with React and CodeMirror 6, on the Rust engine.** Pyroxene draws its own window with egui, and stays that way.
+Frames is a different application, and what it's meant to become suits a webview better:
+- **The visual editor.** egui has no rich text editor, so writing DITA without seeing the tags would have to be built from
+  nothing. [ProseMirror](https://prosemirror.net), by the author of CodeMirror, is made for documents with a schema. It's the
+  likely base, and is chosen when that work starts.
+- **The source editor.** CodeMirror already has completion popups, error markers, folding and undo.
+- **The preview** is the page that `frames build` makes, so there's no second renderer to keep in step.
+
+*Considered:* egui, as in Pyroxene. It's lighter, all Rust, and could have shared Pyroxene's editor and preview. The visual
+editor weighed more.
+
+**What it costs, and what we do about it:**
+- **A webview has to be there.** Windows 11 and macOS come with one. On Linux, WebKitGTK 4.1 has to be installed, or come
+  along in an AppImage of 70 MB or more. The command line needs none of it.
+- **Three browser engines.** Linux is the one to watch: Tauri's documentation describes windows that stay blank, mostly with
+  NVIDIA cards. So the first step is a small window that opens a sample, with completion and a live preview, where startup,
+  memory and typing in a large file are measured on Linux and Windows.
+- **npm packages,** which bring others with them. Each one we add ourselves needs a reason, as a crate does.
+
+**Rules for the window:**
+- **Rust does the work.** Reading, checking, "what can go here?", links and saving are in `frames-core`. The front end shows
+  things and sends edits. CodeMirror's own XML completion isn't enough: it takes a list of elements, not a schema's rules.
+- **The editor's text is never saved as the file.** CodeMirror joins lines with `\n` whatever the file had, so saving its text
+  would change every line of a Windows file. Its changes are sent as `Edit`s to the text Rust holds. It counts UTF-16 units
+  and a line break as one, and the engine counts bytes, so one tested piece of code converts between them. The same goes for
+  the visual editor.
+- **Nothing goes online there either.** The content security policy allows only what's inside the program and the open
+  project, so a remote image or script in a document isn't loaded. On Windows, the installer carries WebView2 with it:
+  by default Tauri's downloads it if it's missing.
+- **The preview is untrusted.** It shows documents that anyone may have written, so it can't run scripts or call Rust.
 
 ## How it's built, and why
 
