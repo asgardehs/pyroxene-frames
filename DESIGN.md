@@ -117,6 +117,19 @@ What it taught us:
 - **WebKit doesn't tell the window about clicks in a frame without scripts.** So Rust sees where a link goes, stops it, and
   tells the window (`on_navigation` in `main.rs`).
 
+## Decided on 2026-12-29: how it looks and publishes
+
+[UI.md](UI.md) has the design. Two choices in it shape the engine:
+
+**The PDF comes from Typst, as a library in the program.** It typesets a book, which printing the web page doesn't. It was
+tried first: 563 pages take 2.6 s, and 0.9 s after a change, so the page beside the source can be made by it too. The cost
+is memory, up to 3.1 GB while someone types. [UI.md](UI.md#publishing) has the figures and what wasn't tried. *Considered:*
+Apache FOP, as in the DITA Open Toolkit, which needs Java, and printing from the webview, which would give another result on
+each system.
+
+**Publishing never stops at a mistake in a document.** A part that can't be made is replaced by something that says so, and
+it's listed. That's why the engine gives a tree for broken files too.
+
 ## How it's built, and why
 
 **An edit replaces bytes; files are never written out from a model.** Most tools read a file into objects and write it

@@ -48,8 +48,14 @@ Tauri 2, React and CodeMirror 6. [DESIGN.md](DESIGN.md#decided-on-2026-12-29-the
 - [x] **A small window first:** open a project, edit it with completion and a live preview. Measured on Linux
   and Windows: [DESIGN.md](DESIGN.md#the-small-window-measured) has the figures.
 - [x] Positions and changes between CodeMirror and the engine, tested with CRLF, mixed line ends and emoji
-- [ ] **The design of the window,** worked out with Adam and written down. The rest of this list follows it.
-- [ ] The topic tree, tabs, source editor and preview
+- [x] **The design of the window,** in [UI.md](UI.md). The rest of this list follows it.
+- [ ] The frame of the window: contents, tabs, source, page and the bottom line, with Pyroxene's shortcuts
+- [ ] Above the source: *Where you are*, and *What can go here* as buttons
+- [ ] Searching the elements by what they're for, putting one around the selection, and changing one into another
+- [ ] *Element*: the attributes as a form
+- [ ] Opening where you left off, and unsaved text that survives a crash
+- [ ] Changing the contents: new, move and rename (section 2 has the engine's part)
+- [ ] The files that no map mentions, below the contents
 - [ ] Move the shared parts out of Pyroxene into crates: Git and spelling
 - [ ] Problems as you type, and going to the place. Going to a chapter in a DocBook file with more than one is still missing.
 - [ ] Noticing that another program changed an open file. So far saving is refused then, so nothing is lost.
@@ -60,8 +66,16 @@ Tauri 2, React and CodeMirror 6. [DESIGN.md](DESIGN.md#decided-on-2026-12-29-the
 
 ## 4. Publishing
 
+[UI.md](UI.md#publishing) has the promise: if the files can be read, you get your manual.
+
+- [ ] *Publish* in the window: goes ahead with mistakes in it, and lists them afterwards
+- [ ] The old output stays until the new one is complete. Today `frames build` removes the old files first.
+- [ ] **PDF through Typst,** built into the program: contents, page headers, page numbers with links, an index, and tags for
+  screen readers. The page beside the source is made by it too, without taking gigabytes of memory.
+- [ ] Filtering with a DITAVAL file, chosen beside the page
+- [ ] The DITA Open Toolkit's project files, for what to publish and how
+- [ ] Publishing real manuals of hundreds of topics before each release, as a test
 - [ ] Search on the website
-- [ ] PDF through Typst
 - [ ] Your own templates for the website
 - [ ] Conditions, variables and several outputs from one source, as in Flare
 
