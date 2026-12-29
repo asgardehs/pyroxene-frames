@@ -1,4 +1,4 @@
-# Pyroxene Frames
+<img src="branding/pyroxene-frames-logo-dark-text-pyroxene-frames-logo-transparent.png" alt= "" width="512">
 
 **An open source tool for writing documentation in DITA, DocBook, MkDocs and plain Markdown, which works on your files
 as they are.**
