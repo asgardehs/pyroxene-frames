@@ -74,7 +74,7 @@ editor weighed more.
 
 ### The small window, measured
 
-Built on 2026-12-29 to find out whether Tauri works for Frames (`crates/frames-app` and `ui/`). On Linux it does. Measured on
+Built on 2026-12-29 to find out whether Tauri works for Frames (`crates/frames-app` and `ui/`). It does. On Linux, with
 Fedora 45 with WebKitGTK 2.54, a Ryzen 7 5800X and an AMD graphics card, in a KDE Wayland session without a screen:
 
 | | Sample | DITA-OT's guide, 231 pages | One topic of 0.7 MB | One topic of 3.7 MB |
@@ -86,10 +86,25 @@ Fedora 45 with WebKitGTK 2.54, a Ryzen 7 5800X and an AMD graphics card, in a KD
 | "What can go here?" | 1 ms | 1 ms | 39 ms | 190 ms |
 | Checking the whole project again | 1 ms | 63 ms | 21 ms | 122 ms |
 
-- **Typing keeps up,** in everything but a topic of several megabytes. There, one key had to wait while the new preview was
-  put in: the preview and the editor share a thread in the webview.
+On Windows 11 with WebView2 159, in a virtual machine on the same computer, with 8 cores and no graphics card:
+
+| | Sample | DITA-OT's guide, 231 pages | One topic of 0.7 MB | One topic of 3.7 MB |
+|---|---|---|---|---|
+| Start, once Windows has seen the files | 0.5 s | 0.8 s | 0.6 s | 1.2 s |
+| Memory, after typing | 190 MB | 230 MB | 480 MB | 1,630 MB |
+| A key, until it's on the screen: the middle one | 15 ms | 16 ms | 16 ms | 16 ms |
+| The slowest of 120 keys | 21 ms | 28 ms | 46 ms | 137 ms |
+| "What can go here?" | 2 ms | 2 ms | 59 ms | 288 ms |
+| Checking the whole project again | 2 ms | 130 ms | 39 ms | 222 ms |
+
+The very first start took 3.9 s, while WebView2 made its profile. Memory is counted differently there (what's private to
+each process), so the two tables compare only roughly.
+
+- **Typing keeps up,** in everything but a topic of several megabytes. There, a key can have to wait while the new preview
+  is put in: the preview and the editor share a thread in the webview.
 - **The window wasn't blank,** on X11 or on Wayland. NVIDIA cards weren't tried.
-- **Not measured yet:** Windows and macOS. `cargo run --release -p frames-app --features measure` does it, with a page that
+- **Nothing went online** on Windows: the window and WebView2 made no connection while that was watched, with a project open.
+- **Not measured yet:** macOS. `cargo run --release -p frames-app --features measure` does it, with a page that
   was built with `npx vite build --mode measure`.
 
 What it taught us:

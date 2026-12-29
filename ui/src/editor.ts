@@ -40,7 +40,7 @@ function completions(sync: Sync) {
     await sync.settled();
     if (context.aborted) return null;
     const found = await engine.complete(sync.file, context.pos);
-    if (!found || context.aborted) return null;
+    if (!found || context.aborted || (found.onlyIfAsked && !context.explicit)) return null;
     // `<` belongs to what's replaced, but not to the name that's compared
     const mark = /^<\/?/.exec(context.state.sliceDoc(found.from, context.pos))?.[0].length ?? 0;
     return {

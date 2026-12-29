@@ -148,8 +148,10 @@ pub struct ChangeFrom {
 }
 
 #[derive(Serialize)]
+#[serde(rename_all = "camelCase")]
 pub struct Offers {
     from: usize,
+    only_if_asked: bool,
     offers: Vec<OfferView>,
 }
 
@@ -280,7 +282,7 @@ impl Engine {
             about: o.about,
             required: o.required,
         }).collect();
-        Ok(Some(Offers { from: open.text.place(found.from), offers }))
+        Ok(Some(Offers { from: open.text.place(found.from), only_if_asked: found.only_if_asked, offers }))
     }
 
     /// A page of a file, as it would be published: the one with this name, or else the first. None for a file that isn't on

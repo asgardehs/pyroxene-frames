@@ -34,6 +34,9 @@ pub struct Completion {
     /// Where the unfinished part starts. It ends where the cursor is.
     pub from: usize,
     pub offers: Vec<Offer>,
+    /// The cursor is in plain text, with no `<` typed. A list that opens by itself there would be in the way of writing, and
+    /// Enter would put an element in, so it's only for someone who asks.
+    pub only_if_asked: bool,
 }
 
 /// What the cursor is in.
@@ -154,8 +157,9 @@ pub fn complete(path: &Path, text: &str, place: usize, files: &mut Files) -> Opt
         let name = &doc.element(inside)?.name;
         let text = format!("</{name}>");
         let offer = Offer { kind: OfferKind::EndTag, label: name.clone(), cursor: text.len(), text, about: None, required: false };
-        return Some(Completion { from, offers: vec![offer] });
+        return Some(Completion { from, offers: vec![offer], only_if_asked: false });
     }
+    let only_if_asked = typing == Typing::Element(place);
     files.set_text(path.into(), without);
     let allowed = allowed_at(path, cut.start, files);
     files.set_text(path.into(), text.into());
@@ -206,7 +210,7 @@ pub fn complete(path: &Path, text: &str, place: usize, files: &mut Files) -> Opt
     }
     // what's needed comes first; the rest keeps its order
     offers.sort_by_key(|o| !o.required);
-    (!offers.is_empty()).then_some(Completion { from, offers })
+    (!offers.is_empty()).then_some(Completion { from, offers, only_if_asked })
 }
 
 #[cfg(test)]
@@ -237,6 +241,20 @@ mod tests {
         assert_eq!(offered("<topic id='a'><ti|<body/></topic>"), ("<ti".into(), title.to_vec()));
         let (from, all) = offered("<topic id='a'><title/><body><p>One <b>two</b> <x|</p></body></topic>");
         assert!(from == "<x" && all.contains(&"<xref>|</xref>".into()) && !all.contains(&"<p>|</p>".into()));
+    }
+
+    #[test]
+    fn plain_text_is_left_alone() {
+        let asked = |text: &str| {
+            let path = PathBuf::from(if cfg!(windows) { "C:\\a.dita" } else { "/a.dita" });
+            let place = text.find('|').unwrap();
+            complete(&path, &text.replacen('|', "", 1), place, &mut Files::new()).unwrap().only_if_asked
+        };
+        assert!(asked("<topic id='a'><title/><body><p>word|</p></body></topic>"));
+        assert!(asked("<topic id='a'><title/><body><p>|</p></body></topic>"));
+        assert!(!asked("<topic id='a'><title/><body><p>word <|</p></body></topic>"));
+        assert!(!asked("<topic id='a'><title/><body><p |>word</p></body></topic>"));
+        assert!(!asked("<topic id='a'><title/><body><p>word</|</body></topic>"));
     }
 
     #[test]

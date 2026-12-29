@@ -45,9 +45,8 @@ Goes first, because the source editor's completion needs the same thing.
 
 Tauri 2, React and CodeMirror 6. [DESIGN.md](DESIGN.md#decided-on-2026-12-29-the-window) says why, and the rules for it.
 
-- [x] **A small window first:** open a project, edit it with completion and a live preview. Measured on Linux:
-  [DESIGN.md](DESIGN.md#the-small-window-measured) has the figures.
-- [ ] The same measurements on Windows
+- [x] **A small window first:** open a project, edit it with completion and a live preview. Measured on Linux
+  and Windows: [DESIGN.md](DESIGN.md#the-small-window-measured) has the figures.
 - [x] Positions and changes between CodeMirror and the engine, tested with CRLF, mixed line ends and emoji
 - [ ] **The design of the window,** worked out with Adam and written down. The rest of this list follows it.
 - [ ] The topic tree, tabs, source editor and preview

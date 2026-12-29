@@ -54,7 +54,8 @@ export const chooseProject = () => invoke<Project | null>("choose_project");
 export const openFile = (file: string) => invoke<{ text: string; version: number; changed: boolean }>("open_file", { file });
 export const change = (file: string, version: number, changes: Change[], length: number) =>
   invoke<number>("change", { file, version, changes, length });
-export const complete = (file: string, place: number) => invoke<{ from: number; offers: Offer[] } | null>("complete", { file, place });
+export const complete = (file: string, place: number) =>
+  invoke<{ from: number; onlyIfAsked: boolean; offers: Offer[] } | null>("complete", { file, place });
 export const check = () => invoke<Project>("check");
 /** The page with this name, or else the file's first. */
 export const preview = (file: string, page: string | null) => invoke<{ html: string; output: string } | null>("preview", { file, page });
