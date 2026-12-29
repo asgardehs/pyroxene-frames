@@ -17,9 +17,16 @@ Goes first, because the source editor's completion needs the same thing.
 - [x] **Validation and completion from the schemas.** A RELAX NG validator, with the DITA 1.3 and DocBook 5 schemas built in,
   that also answers "what can go here?"
 - [ ] The rest of DocBook's Schematron rules, about ten of them. They're reported where they'd count.
-- [ ] Schemas of a project's own: DITA specializations and DocBook extensions
-- [ ] DocBook 4, whose official schema is a DTD
-- [ ] DITA 2.0 and Lightweight DITA
+- [ ] **A DTD reader** that feeds the same validator. First of these, because the next three need it:
+  - [ ] DocBook 4, whose official schema is a DTD
+  - [ ] XDITA, the XML form of Lightweight DITA. DITA-OT has only DTDs for it.
+  - [ ] DITA specializations written as DTDs
+- [ ] Other schemas of a project's own, in RELAX NG: DITA specializations and DocBook extensions
+- [ ] **DITA 2.0, as a preview** until OASIS approves it (Beta 03 is from July 2026). The validator reads the draft schemas
+  already. Left: recognising the files, building in the schemas if their licence allows it, comparing with Jing, and
+  reading what 2.0 changed. A new draft should be easy to swap in.
+- [ ] **The rest of Lightweight DITA, as a preview** too, since it's still a working draft: MDITA (Markdown), then HDITA,
+  which needs an HTML reader
 - [ ] **DITA:** DITAVAL filtering, relationship tables, key scopes, conref ranges and `conaction`, `copy-to` and `chunk`,
   part of a file in a `coderef`
 - [ ] **DocBook:** assemblies, `olink`, profiling, laid-out synopses
